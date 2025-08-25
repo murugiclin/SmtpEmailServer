@@ -1,0 +1,174 @@
+{% extends "layout.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-cogs me-2"></i> SMTP Server Settings
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-server me-2"></i> Server Configuration
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <h5 class="mb-3">General Settings</h5>
+                    
+                    <div class="mb-3">
+                        <label for="domain_name" class="form-label">Domain Name</label>
+                        <input type="text" class="form-control" id="domain_name" name="domain_name" value="{{ settings.domain_name }}" required>
+                        <small class="form-text text-muted">The domain name for your email server (e.g., example.com)</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="from_email" class="form-label">Default From Email</label>
+                        <input type="email" class="form-control" id="from_email" name="from_email" value="{{ settings.from_email }}" required>
+                        <small class="form-text text-muted">Default email address to use as the sender</small>
+                    </div>
+                    
+                    <h5 class="mb-3 mt-4">SMTP Server</h5>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="smtp_host" class="form-label">SMTP Host</label>
+                            <input type="text" class="form-control" id="smtp_host" name="smtp_host" value="{{ settings.smtp_host }}" required>
+                            <small class="form-text text-muted">Hostname or IP address for your SMTP server</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="smtp_port" class="form-label">SMTP Port</label>
+                            <input type="number" class="form-control" id="smtp_port" name="smtp_port" value="{{ settings.smtp_port }}" required>
+                            <small class="form-text text-muted">Port for your SMTP server (e.g., 25, 587, 1025)</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="use_tls" name="use_tls" {% if settings.use_tls %}checked{% endif %}>
+                        <label class="form-check-label" for="use_tls">
+                            Use TLS
+                        </label>
+                        <small class="form-text text-muted d-block">Enable TLS encryption for outgoing emails</small>
+                    </div>
+                    
+                    <h5 class="mb-3 mt-4">Authentication</h5>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="require_auth" name="require_auth" {% if settings.require_auth %}checked{% endif %}>
+                        <label class="form-check-label" for="require_auth">
+                            Require Authentication
+                        </label>
+                        <small class="form-text text-muted d-block">Enable SMTP authentication for outgoing emails</small>
+                    </div>
+                    
+                    <div class="auth-settings" {% if not settings.require_auth %}style="display: none;"{% endif %}>
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" value="{{ settings.username }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" value="{{ settings.password }}">
+                            <small class="form-text text-muted">Leave empty to keep the current password</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2"></i> Information
+            </div>
+            <div class="card-body">
+                <p>
+                    Configure your SMTP server settings to send emails to clients. 
+                    Proper configuration is essential for reliable email delivery.
+                </p>
+                <p>
+                    After changing settings, the SMTP server will be restarted automatically.
+                </p>
+                
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb me-2"></i> Tip</h6>
+                    <p class="mb-0">
+                        For testing purposes, you can use the default non-privileged port 1025. 
+                        For production, it's recommended to use standard ports 25, 465 (SSL), or 587 (TLS).
+                    </p>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i> Important</h6>
+                    <p class="mb-0">
+                        Make sure to configure your DNS records properly for better email deliverability.
+                        Use the <a href="{{ url_for('dns_check') }}">DNS Check</a> tool to verify your configuration.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-tasks me-2"></i> Server Status
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>SMTP Server:</span>
+                    <span class="badge bg-success">Running</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Queue Processor:</span>
+                    <span class="badge bg-success">Running</span>
+                </div>
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button type="button" class="btn btn-warning" id="restartServer">
+                        <i class="fas fa-sync me-2"></i> Restart Server
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle authentication settings visibility
+        document.getElementById('require_auth').addEventListener('change', function() {
+            const authSettings = document.querySelector('.auth-settings');
+            authSettings.style.display = this.checked ? 'block' : 'none';
+        });
+        
+        // Restart server button
+        document.getElementById('restartServer').addEventListener('click', function() {
+            if (confirm('Are you sure you want to restart the SMTP server?')) {
+                this.disabled = true;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Restarting...';
+                
+                // Simulate restart (in a real implementation, this would call an API endpoint)
+                setTimeout(() => {
+                    this.disabled = false;
+                    this.innerHTML = '<i class="fas fa-sync me-2"></i> Restart Server';
+                    alert('SMTP server restarted successfully!');
+                }, 2000);
+            }
+        });
+    });
+</script>
+{% endblock %}

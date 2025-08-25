@@ -1,0 +1,362 @@
+{% extends "layout.html" %}
+
+{% block title %}DNS Check{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-network-wired me-2"></i> DNS Configuration Check
+        </h1>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <p>
+                    Proper DNS configuration is essential for email deliverability.
+                    Use this tool to check if your domain's DNS records are correctly set up for email.
+                </p>
+                
+                <form method="POST" class="mt-3">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="domain" name="domain" value="{{ domain }}" placeholder="Enter your domain name (e.g., example.com)" required>
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search me-2"></i> Check DNS Records
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if results %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-check-circle me-2"></i> DNS Check Results for {{ domain }}
+            </div>
+            <div class="card-body">
+                <div class="accordion" id="dnsResultsAccordion">
+                    <!-- MX Records -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingMX">
+                            <button class="accordion-button {% if not results.mx.valid %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMX" aria-expanded="{% if results.mx.valid %}true{% else %}false{% endif %}" aria-controls="collapseMX">
+                                MX Records 
+                                {% if results.mx.valid %}
+                                    <span class="badge bg-success ms-2">Valid</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2">Invalid</span>
+                                {% endif %}
+                            </button>
+                        </h2>
+                        <div id="collapseMX" class="accordion-collapse collapse {% if results.mx.valid %}show{% endif %}" aria-labelledby="headingMX" data-bs-parent="#dnsResultsAccordion">
+                            <div class="accordion-body">
+                                {% if results.mx.status == 'success' %}
+                                    {% if results.mx.records %}
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Preference</th>
+                                                    <th>Mail Server</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for record in results.mx.records %}
+                                                <tr>
+                                                    <td>{{ record.preference }}</td>
+                                                    <td>{{ record.exchange }}</td>
+                                                    <td>
+                                                        <span class="badge bg-success">Valid</span>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    {% else %}
+                                        <div class="alert alert-danger">
+                                            <i class="fas fa-exclamation-triangle me-2"></i> No MX records found for {{ domain }}
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="alert alert-danger">
+                                        <i class="fas fa-exclamation-triangle me-2"></i> {{ results.mx.message }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- SPF Records -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingSPF">
+                            <button class="accordion-button {% if not results.spf.valid %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSPF" aria-expanded="{% if results.spf.valid %}true{% else %}false{% endif %}" aria-controls="collapseSPF">
+                                SPF Records 
+                                {% if results.spf.valid %}
+                                    <span class="badge bg-success ms-2">Valid</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2">Invalid</span>
+                                {% endif %}
+                            </button>
+                        </h2>
+                        <div id="collapseSPF" class="accordion-collapse collapse {% if results.spf.valid %}show{% endif %}" aria-labelledby="headingSPF" data-bs-parent="#dnsResultsAccordion">
+                            <div class="accordion-body">
+                                {% if results.spf.status == 'success' %}
+                                    {% if results.spf.records %}
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>SPF Record</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for record in results.spf.records %}
+                                                <tr>
+                                                    <td><code>{{ record.record }}</code></td>
+                                                    <td>
+                                                        <span class="badge bg-success">Valid</span>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    {% else %}
+                                        <div class="alert alert-danger">
+                                            <i class="fas fa-exclamation-triangle me-2"></i> No SPF records found for {{ domain }}
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="alert alert-danger">
+                                        <i class="fas fa-exclamation-triangle me-2"></i> {{ results.spf.message }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- DKIM Records -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingDKIM">
+                            <button class="accordion-button {% if not results.dkim.valid %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDKIM" aria-expanded="{% if results.dkim.valid %}true{% else %}false{% endif %}" aria-controls="collapseDKIM">
+                                DKIM Records 
+                                {% if results.dkim.valid %}
+                                    <span class="badge bg-success ms-2">Valid</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2">Invalid</span>
+                                {% endif %}
+                            </button>
+                        </h2>
+                        <div id="collapseDKIM" class="accordion-collapse collapse {% if results.dkim.valid %}show{% endif %}" aria-labelledby="headingDKIM" data-bs-parent="#dnsResultsAccordion">
+                            <div class="accordion-body">
+                                {% if results.dkim.status == 'success' %}
+                                    {% if results.dkim.records %}
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>DKIM Record</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for record in results.dkim.records %}
+                                                <tr>
+                                                    <td><code>{{ record.record }}</code></td>
+                                                    <td>
+                                                        <span class="badge bg-success">Valid</span>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    {% else %}
+                                        <div class="alert alert-danger">
+                                            <i class="fas fa-exclamation-triangle me-2"></i> No DKIM records found for default._domainkey.{{ domain }}
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="alert alert-danger">
+                                        <i class="fas fa-exclamation-triangle me-2"></i> {{ results.dkim.message }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- DMARC Records -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingDMARC">
+                            <button class="accordion-button {% if not results.dmarc.valid %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDMARC" aria-expanded="{% if results.dmarc.valid %}true{% else %}false{% endif %}" aria-controls="collapseDMARC">
+                                DMARC Records 
+                                {% if results.dmarc.valid %}
+                                    <span class="badge bg-success ms-2">Valid</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2">Invalid</span>
+                                {% endif %}
+                            </button>
+                        </h2>
+                        <div id="collapseDMARC" class="accordion-collapse collapse {% if results.dmarc.valid %}show{% endif %}" aria-labelledby="headingDMARC" data-bs-parent="#dnsResultsAccordion">
+                            <div class="accordion-body">
+                                {% if results.dmarc.status == 'success' %}
+                                    {% if results.dmarc.records %}
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>DMARC Record</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for record in results.dmarc.records %}
+                                                <tr>
+                                                    <td><code>{{ record.record }}</code></td>
+                                                    <td>
+                                                        <span class="badge bg-success">Valid</span>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    {% else %}
+                                        <div class="alert alert-danger">
+                                            <i class="fas fa-exclamation-triangle me-2"></i> No DMARC records found for _dmarc.{{ domain }}
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="alert alert-danger">
+                                        <i class="fas fa-exclamation-triangle me-2"></i> {{ results.dmarc.message }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2"></i> Recommended DNS Records
+            </div>
+            <div class="card-body">
+                <p>Based on your domain, here are the recommended DNS records you should configure:</p>
+                
+                <div class="mb-4">
+                    <h5>SPF Record</h5>
+                    <div class="card">
+                        <div class="card-header">
+                            <strong>Type:</strong> TXT<br>
+                            <strong>Name:</strong> {{ sample_records.spf.name }}
+                        </div>
+                        <div class="card-body">
+                            <code>{{ sample_records.spf.value }}</code>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h5>DKIM Record</h5>
+                    <div class="card">
+                        <div class="card-header">
+                            <strong>Type:</strong> TXT<br>
+                            <strong>Name:</strong> {{ sample_records.dkim.name }}
+                        </div>
+                        <div class="card-body">
+                            <code>{{ sample_records.dkim.value }}</code>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h5>DMARC Record</h5>
+                    <div class="card">
+                        <div class="card-header">
+                            <strong>Type:</strong> TXT<br>
+                            <strong>Name:</strong> {{ sample_records.dmarc.name }}
+                        </div>
+                        <div class="card-body">
+                            <code>{{ sample_records.dmarc.value }}</code>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-lightbulb me-2"></i> <strong>Note:</strong> 
+                    DNS changes can take up to 24-48 hours to propagate across the internet.
+                    Check with your domain registrar or DNS provider for specific instructions on how to add these records.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif records %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-history me-2"></i> Previous DNS Checks
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Record Type</th>
+                                <th>Record Name</th>
+                                <th>Status</th>
+                                <th>Last Checked</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td>{{ record.record_type }}</td>
+                                <td>{{ record.record_name }}</td>
+                                <td>
+                                    {% if record.is_valid %}
+                                        <span class="badge bg-success">Valid</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Invalid</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ record.last_checked.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-3">
+                    <button type="button" class="btn btn-primary" id="checkAllRecords">
+                        <i class="fas fa-sync me-2"></i> Check All Records Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkAllButton = document.getElementById('checkAllRecords');
+        if (checkAllButton) {
+            checkAllButton.addEventListener('click', function() {
+                const form = document.querySelector('form');
+                form.submit();
+            });
+        }
+    });
+</script>
+{% endblock %}

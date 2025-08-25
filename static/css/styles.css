@@ -1,0 +1,202 @@
+/* Custom styles for the SMTP server application */
+
+/* Override Bootstrap background for better contrast with code elements */
+code {
+    background-color: rgba(0, 0, 0, 0.2);
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.2rem;
+}
+
+/* Custom styles for the email preview */
+.preview-header {
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Styles for email attachments */
+.attachment-item {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.attachment-item i {
+    margin-right: 8px;
+}
+
+/* Styles for status badges */
+
+/* Icon animations */
+.fas, .fa, .far {
+    transition: transform 0.3s ease;
+}
+
+/* Rotate on hover */
+.fa-sync:hover,
+.fa-redo:hover,
+.fa-refresh:hover {
+    animation: spin 1s linear infinite;
+}
+
+/* Bounce effect */
+.fa-paper-plane:hover {
+    animation: bounce 0.6s ease infinite;
+}
+
+/* Pulse effect */
+.fa-envelope:hover,
+.fa-bell:hover {
+    animation: pulse 1s ease infinite;
+}
+
+/* Scale effect */
+.fa-cog:hover,
+.fa-gear:hover {
+    animation: scale 0.6s ease infinite;
+}
+
+/* Ring effect */
+.fa-phone:hover,
+.fa-phone-alt:hover {
+    animation: ring 0.6s ease infinite;
+}
+
+/* Animation keyframes */
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+@keyframes scale {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+@keyframes ring {
+    0% { transform: rotate(0); }
+    25% { transform: rotate(10deg); }
+    75% { transform: rotate(-10deg); }
+    100% { transform: rotate(0); }
+}
+
+.status-badge {
+    width: 80px;
+    text-align: center;
+}
+
+/* Make cards in the dashboard the same height */
+.dashboard-card {
+    height: 100%;
+}
+
+/* Auth animations */
+@keyframes fadeInScale {
+    0% {
+        opacity: 0;
+        transform: scale(0.8) translateY(-20px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes slideInFromRight {
+    0% {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.card {
+    animation: fadeInScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    transform-origin: center;
+}
+
+.card-header {
+    animation: slideInFromRight 0.8s ease-out forwards;
+}
+
+.form-control {
+    animation: slideInFromRight 0.4s ease-out forwards;
+    animation-fill-mode: both;
+}
+
+.form-control:nth-child(1) { animation-delay: 0.2s; }
+.form-control:nth-child(2) { animation-delay: 0.3s; }
+.form-control:nth-child(3) { animation-delay: 0.4s; }
+
+.form-control {
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    transform: translateY(-2px);
+}
+
+.password-field .toggle-password {
+    transition: all 0.3s ease;
+}
+
+.password-field .toggle-password:hover {
+    background-color: #e9ecef;
+}
+
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.alert {
+    animation: slideUp 0.4s ease-out;
+}
+
+/* Styles for DNS records */
+.dns-record {
+    font-family: monospace;
+    padding: 10px;
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    margin-bottom: 10px;
+    word-break: break-all;
+}
+
+/* Custom scrollbar for better visibility */
+::-webkit-scrollbar {
+    width: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: #343a40;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #495057;
+    border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #6c757d;
+}

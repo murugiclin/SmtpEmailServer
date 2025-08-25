@@ -1,0 +1,296 @@
+{% extends "layout.html" %}
+
+{% block title %}Compose Email{% endblock %}
+
+{% block extra_css %}
+<!-- Summernote CSS -->
+<link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-bs4.min.css" rel="stylesheet">
+<style>
+    .note-editor {
+        background-color: #333;
+    }
+    .note-toolbar {
+        background-color: #444;
+    }
+    .note-editable {
+        background-color: #2a2a2a;
+        color: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-edit me-2"></i> Compose Email
+        </h1>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="sender" class="form-label">From</label>
+                <input type="email" class="form-control" id="sender" name="sender" value="{{ default_sender }}" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="recipients" class="form-label">To</label>
+                <input type="text" class="form-control" id="recipients" name="recipients" placeholder="recipient1@example.com, recipient2@example.com" required>
+                <small class="form-text text-muted">Separate multiple recipients with commas</small>
+            </div>
+            
+            <div class="mb-3">
+                <label for="cc" class="form-label">CC</label>
+                <input type="text" class="form-control" id="cc" name="cc" placeholder="cc1@example.com, cc2@example.com">
+                <small class="form-text text-muted">Separate multiple CC recipients with commas</small>
+            </div>
+            
+            <div class="mb-3">
+                <label for="bcc" class="form-label">BCC</label>
+                <input type="text" class="form-control" id="bcc" name="bcc" placeholder="bcc1@example.com, bcc2@example.com">
+                <small class="form-text text-muted">Separate multiple BCC recipients with commas</small>
+            </div>
+            
+            <div class="mb-3">
+                <label for="subject" class="form-label">Subject</label>
+                <input type="text" class="form-control" id="subject" name="subject" required>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Message Format</label>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="format" id="formatPlain" value="plain" checked>
+                    <label class="form-check-label" for="formatPlain">Plain Text</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="format" id="formatHtml" value="html">
+                    <label class="form-check-label" for="formatHtml">HTML</label>
+                </div>
+            </div>
+            
+            <div class="mb-3" id="plainTextEditor">
+                <label for="body_plain" class="form-label">Message (Plain Text)</label>
+                <textarea class="form-control" id="body_plain" name="body_plain" rows="10" required></textarea>
+            </div>
+            
+            <div class="mb-3" id="htmlEditor" style="display: none;">
+                <label for="body_html" class="form-label">Message (HTML)</label>
+                <textarea class="form-control" id="body_html" name="body_html"></textarea>
+            </div>
+            
+            <div class="mb-3">
+                <label for="attachments" class="form-label">Attachments</label>
+                <input class="form-control" type="file" id="attachments" name="attachments" multiple>
+                <small class="form-text text-muted">Maximum file size: 10MB</small>
+            </div>
+            
+            <div id="attachmentsList" class="mb-3"></div>
+            
+            <div class="d-flex justify-content-between">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane me-2"></i> Send Email
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="previewEmail()">
+                    <i class="fas fa-eye me-2"></i> Preview
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previewModalLabel">Email Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <strong>From:</strong> <span id="previewFrom"></span>
+                    </div>
+                    <div class="card-header bg-light">
+                        <strong>To:</strong> <span id="previewTo"></span>
+                    </div>
+                    <div class="card-header bg-light" id="previewCcContainer">
+                        <strong>CC:</strong> <span id="previewCc"></span>
+                    </div>
+                    <div class="card-header bg-light" id="previewBccContainer">
+                        <strong>BCC:</strong> <span id="previewBcc"></span>
+                    </div>
+                    <div class="card-header bg-light">
+                        <strong>Subject:</strong> <span id="previewSubject"></span>
+                    </div>
+                    <div class="card-body" id="previewBody">
+                    </div>
+                </div>
+                <div id="previewAttachments"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Summernote JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-bs4.min.js"></script>
+
+<script>
+    // Initialize Summernote for HTML editor
+    $(document).ready(function() {
+        $('#body_html').summernote({
+            height: 300,
+            toolbar: [
+                ['style', ['style']],
+                ['font', ['bold', 'underline', 'clear']],
+                ['color', ['color']],
+                ['para', ['ul', 'ol', 'paragraph']],
+                ['table', ['table']],
+                ['insert', ['link']],
+                ['view', ['fullscreen', 'codeview', 'help']]
+            ],
+            callbacks: {
+                onImageUpload: function(files) {
+                    alert('Direct image uploads are not supported. Please host your images elsewhere and insert them as links.');
+                }
+            }
+        });
+        
+        // Handle format toggle
+        $('input[name="format"]').change(function() {
+            const format = $(this).val();
+            if (format === 'plain') {
+                $('#plainTextEditor').show();
+                $('#htmlEditor').hide();
+                // Copy HTML content to plain text if possible
+                if ($('#body_html').summernote('isEmpty') === false) {
+                    const htmlContent = $('#body_html').summernote('code');
+                    const plainText = htmlContent.replace(/<[^>]*>/g, '');
+                    $('#body_plain').val(plainText);
+                }
+            } else {
+                $('#plainTextEditor').hide();
+                $('#htmlEditor').show();
+                // Copy plain text to HTML editor if empty
+                if ($('#body_html').summernote('isEmpty')) {
+                    const plainText = $('#body_plain').val();
+                    $('#body_html').summernote('code', '<p>' + plainText.replace(/\n/g, '</p><p>') + '</p>');
+                }
+            }
+        });
+        
+        // Handle file input change
+        $('#attachments').change(function() {
+            const files = $(this)[0].files;
+            let fileList = '';
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const fileSize = (file.size / 1024).toFixed(2) + ' KB';
+                fileList += `
+                    <div class="alert alert-info d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-paperclip me-2"></i>
+                            <strong>${file.name}</strong> (${fileSize})
+                        </div>
+                        <button type="button" class="btn-close" onclick="removeAttachment(${i})"></button>
+                    </div>
+                `;
+            }
+            
+            $('#attachmentsList').html(fileList);
+        });
+    });
+    
+    // Preview email function
+    function previewEmail() {
+        const sender = $('#sender').val();
+        const recipients = $('#recipients').val();
+        const cc = $('#cc').val();
+        const bcc = $('#bcc').val();
+        const subject = $('#subject').val();
+        const format = $('input[name="format"]:checked').val();
+        
+        $('#previewFrom').text(sender);
+        $('#previewTo').text(recipients);
+        
+        if (cc) {
+            $('#previewCc').text(cc);
+            $('#previewCcContainer').show();
+        } else {
+            $('#previewCcContainer').hide();
+        }
+        
+        if (bcc) {
+            $('#previewBcc').text(bcc);
+            $('#previewBccContainer').show();
+        } else {
+            $('#previewBccContainer').hide();
+        }
+        
+        $('#previewSubject').text(subject);
+        
+        if (format === 'plain') {
+            const plainText = $('#body_plain').val();
+            $('#previewBody').html('<pre>' + plainText + '</pre>');
+        } else {
+            const htmlContent = $('#body_html').summernote('code');
+            $('#previewBody').html(htmlContent);
+        }
+        
+        // Show attachments in preview
+        const files = $('#attachments')[0].files;
+        let attachmentsList = '';
+        
+        if (files.length > 0) {
+            attachmentsList += '<h6>Attachments:</h6>';
+            attachmentsList += '<ul class="list-group">';
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const fileSize = (file.size / 1024).toFixed(2) + ' KB';
+                attachmentsList += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-paperclip me-2"></i> ${file.name}</span>
+                        <span class="badge bg-primary rounded-pill">${fileSize}</span>
+                    </li>
+                `;
+            }
+            
+            attachmentsList += '</ul>';
+        }
+        
+        $('#previewAttachments').html(attachmentsList);
+        
+        // Show the preview modal
+        const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+        modal.show();
+    }
+    
+    // Remove attachment function
+    function removeAttachment(index) {
+        const dt = new DataTransfer();
+        const files = $('#attachments')[0].files;
+        
+        for (let i = 0; i < files.length; i++) {
+            if (i !== index) {
+                dt.items.add(files[i]);
+            }
+        }
+        
+        $('#attachments')[0].files = dt.files;
+        
+        // Trigger change event to update the list
+        $('#attachments').trigger('change');
+    }
+</script>
+{% endblock %}
